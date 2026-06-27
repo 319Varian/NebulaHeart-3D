@@ -10,8 +10,10 @@ NebulaHeart 3D adalah aplikasi visualisasi 3D real-time yang menggabungkan webca
   - Mode 2: formasi Saturnus 3D
   - Mode 3: teks custom AII ♥ ADE
   - Mode 4: hati crimson berdenyut
+  - Mode 5: aurora swirl baru dengan gestur 3 jari
 - Watermark sederhana di pojok kiri bawah: Made by Aii for Ade
 - Judul jendela aplikasi: NEBULAHEART 3D - Crafted by Aii for Ade
+- Jendela AI diperbesar menjadi 1280x800, sementara preview kamera diperkecil menjadi 360x270
 
 ## 🧰 Teknologi yang Digunakan
 
@@ -48,6 +50,7 @@ NebulaHeart 3D adalah aplikasi visualisasi 3D real-time yang menggabungkan webca
 - Tangan terbuka: mode nebula
 - 1 jari telunjuk: mode Saturnus 3D
 - Peace sign (2 jari): mode teks AII ♥ ADE
+- 3 jari (telunjuk + tengah + manis): mode aurora swirl
 - Kepalan / genggaman: mode hati crimson
 
 ## 📝 Catatan

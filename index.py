@@ -13,8 +13,9 @@ import time
 # ==========================================
 # KONFIGURASI & INISIALISASI
 # ==========================================
-WIDTH, HEIGHT = 1000, 700
+WIDTH, HEIGHT = 1280, 800
 NUM_PARTICLES = 1500
+CAMERA_WIDTH, CAMERA_HEIGHT = 320, 240
 
 lock = threading.Lock()
 shared_data = {
@@ -28,7 +29,7 @@ shared_data = {
 
 
 def build_particle_formations(num_particles):
-    """Generator partikel unik karya Aii untuk membentuk ruang nebula, planet, teks, dan hati."""
+    """Generator partikel unik karya Aii untuk membentuk ruang nebula, planet, teks, hati, dan aurora."""
     pos_space = np.random.uniform(-4.0, 4.0, (num_particles, 3))
 
     pos_planet = np.zeros((num_particles, 3))
@@ -49,7 +50,7 @@ def build_particle_formations(num_particles):
         pos_planet[i, 1] = np.random.uniform(-0.05, 0.05)
         pos_planet[i, 2] = radius * np.sin(theta)
 
-    pos_text = create_text_particle_cloud(num_particles, "AII ♥ ADE")
+    pos_text = create_text_particle_cloud(num_particles, "AII Sayang ADE")
 
     pos_heart = np.zeros((num_particles, 3))
     for i in range(num_particles):
@@ -64,7 +65,18 @@ def build_particle_formations(num_particles):
         pos_heart[i, 1] = (y * 0.85) + 0.5
         pos_heart[i, 2] = z
 
-    return pos_space, pos_planet, pos_text, pos_heart
+    pos_aurora = np.zeros((num_particles, 3))
+    for i in range(num_particles):
+        t = np.random.uniform(0.0, 4.0 * np.pi)
+        radius = 0.7 + 0.35 * np.sin(t * 0.9)
+        x = radius * np.cos(t)
+        y = radius * np.sin(t) * 0.8
+        z = 0.8 * np.sin(t * 1.7) + 0.2 * np.cos(t * 0.5)
+        pos_aurora[i, 0] = x
+        pos_aurora[i, 1] = y
+        pos_aurora[i, 2] = z
+
+    return pos_space, pos_planet, pos_text, pos_heart, pos_aurora
 
 
 def create_text_particle_cloud(num_particles, text_label):
@@ -89,7 +101,7 @@ def create_text_particle_cloud(num_particles, text_label):
     return text_points[chosen_indices]
 
 
-pos_space, pos_planet, pos_text, pos_heart = build_particle_formations(NUM_PARTICLES)
+pos_space, pos_planet, pos_text, pos_heart, pos_aurora = build_particle_formations(NUM_PARTICLES)
 current_pos = np.copy(pos_space)
 target_pos = np.copy(pos_space)
 
@@ -105,6 +117,8 @@ def detect_gesture_mode(hand_landmarks):
         return 4
     if finger_up[0] and not any(finger_up[1:]):
         return 2
+    if finger_up[0] and finger_up[1] and finger_up[2] and not finger_up[3]:
+        return 5
     if finger_up[0] and finger_up[1] and not finger_up[2] and not finger_up[3]:
         return 3
     return 1
@@ -116,8 +130,8 @@ def webcam_gesture_tracker():
     cap = cv2.VideoCapture(0)
     cv2.waitKey(500)
 
-    cap.set(cv2.CAP_PROP_FRAME_WIDTH, 480)
-    cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 360)
+    cap.set(cv2.CAP_PROP_FRAME_WIDTH, CAMERA_WIDTH)
+    cap.set(cv2.CAP_PROP_FRAME_HEIGHT, CAMERA_HEIGHT)
 
     mp_hands = mp.solutions.hands
     hands = mp_hands.Hands(max_num_hands=1, min_detection_confidence=0.5, min_tracking_confidence=0.5)
@@ -174,6 +188,8 @@ def main():
     pygame.init()
     screen = pygame.display.set_mode((WIDTH, HEIGHT), DOUBLEBUF | OPENGL)
     pygame.display.set_caption("NEBULAHEART 3D - Crafted by Aii for Ade")
+    cv2.namedWindow("Hand Sensor Monitor", cv2.WINDOW_NORMAL)
+    cv2.resizeWindow("Hand Sensor Monitor", 360, 270)
 
     glMatrixMode(GL_PROJECTION)
     glLoadIdentity()
@@ -204,8 +220,9 @@ def main():
             mode_labels = {
                 1: "NEBULA ROTATION",
                 2: "SATURNUS 3D",
-                3: "AII ♥ ADE",
+                3: "AII Sayang ADE",
                 4: "CRIMSON HEART",
+                5: "AURORA SWIRL",
             }
             cv2.putText(frame, f"MODE: {mode_labels[current_mode]}", (10, 30), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 255, 0), 2)
             cv2.putText(frame, "Gesture: open / index / peace / fist", (10, 55), cv2.FONT_HERSHEY_SIMPLEX, 0.45, (255, 255, 255), 1)
@@ -235,6 +252,9 @@ def main():
         elif current_mode == 4:
             target_pos = pos_heart
             rotation_angle += 1.5
+        elif current_mode == 5:
+            target_pos = pos_aurora
+            rotation_angle += 1.2
 
         current_pos += (target_pos - current_pos) * 0.15
 
@@ -270,6 +290,9 @@ def main():
             elif current_mode == 4:
                 pulse = 0.65 + 0.25 * math.sin(elapsed * 3.2 + i * 0.02)
                 glColor4f(0.82 + 0.08 * pulse, 0.08 + 0.03 * pulse, 0.28 + 0.08 * pulse, 0.92)
+            elif current_mode == 5:
+                pulse = 0.5 + 0.25 * math.sin(elapsed * 2.6 + i * 0.018)
+                glColor4f(0.15 + 0.18 * pulse, 0.45 + 0.2 * pulse, 0.95 - 0.1 * pulse, 0.9)
             else:
                 glColor4f(0.1, 0.5, 1.0, 0.8)
 
